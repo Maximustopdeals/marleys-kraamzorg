@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Image from "next/image";
 
 export default function Preloader() {
   const [progress, setProgress] = useState(0);
@@ -8,30 +9,69 @@ export default function Preloader() {
   const [hidden, setHidden] = useState(false);
 
   useEffect(() => {
-    const hasVisited = sessionStorage.getItem("hasVisited");
-    if (hasVisited) {
-      setHidden(true);
-      return;
+    const progressInterval: ReturnType<typeof setInterval>[] = [];
+    let fadeTimeout: ReturnType<typeof setTimeout> | undefined;
+    let hideTimeout: ReturnType<typeof setTimeout> | undefined;
+    let animationFrame: number | undefined;
+
+    try {
+      if (sessionStorage.getItem("hasVisited")) {
+        animationFrame = window.requestAnimationFrame(() => {
+          setHidden(true);
+        });
+
+        return () => {
+          if (animationFrame !== undefined) {
+            window.cancelAnimationFrame(animationFrame);
+          }
+        };
+      }
+    } catch {
+      // De preloader blijft werken wanneer sessionStorage niet beschikbaar is.
     }
 
-    const progressInterval = setInterval(() => {
-      setProgress((prev) => {
-        if (prev >= 100) {
-          clearInterval(progressInterval);
-          setTimeout(() => {
+    let currentProgress = 0;
+
+    progressInterval.push(
+      setInterval(() => {
+        currentProgress = Math.min(currentProgress + 5, 100);
+        setProgress(currentProgress);
+
+        if (currentProgress >= 100) {
+          progressInterval.forEach(clearInterval);
+
+          fadeTimeout = setTimeout(() => {
             setFadeOut(true);
-            setTimeout(() => {
-              sessionStorage.setItem("hasVisited", "true");
+
+            hideTimeout = setTimeout(() => {
+              try {
+                sessionStorage.setItem("hasVisited", "true");
+              } catch {
+                // Geen probleem wanneer sessionStorage niet beschikbaar is.
+              }
+
               setHidden(true);
             }, 250);
           }, 100);
-          return 100;
         }
-        return prev + 5;
-      });
-    }, 15);
+      }, 15)
+    );
 
-    return () => clearInterval(progressInterval);
+    return () => {
+      progressInterval.forEach(clearInterval);
+
+      if (fadeTimeout !== undefined) {
+        clearTimeout(fadeTimeout);
+      }
+
+      if (hideTimeout !== undefined) {
+        clearTimeout(hideTimeout);
+      }
+
+      if (animationFrame !== undefined) {
+        window.cancelAnimationFrame(animationFrame);
+      }
+    };
   }, []);
 
   if (hidden) return null;
@@ -42,19 +82,39 @@ export default function Preloader() {
         fadeOut ? "opacity-0 pointer-events-none" : "opacity-100"
       }`}
     >
-      <img src="/images/logo.webp" alt="Marley's Kraamzorg" className="h-20 w-auto mb-6" style={{
-        animation: "preloaderLogo 600ms cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards",
-      }} />
+      <Image
+        src="/images/logo.webp"
+        alt="Marley's Kraamzorg"
+        width={200}
+        height={100}
+        priority
+        className="h-20 w-auto mb-6"
+        style={{
+          animation:
+            "preloaderLogo 600ms cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards",
+        }}
+      />
+
       <div className="w-[120px] h-0.5 bg-berry-dark/10 rounded-full overflow-hidden">
-        <div className="h-full bg-primary rounded-full origin-left" style={{
-          transform: `scaleX(${progress / 100})`,
-          transition: "transform 30ms linear",
-        }} />
+        <div
+          className="h-full bg-primary rounded-full origin-left"
+          style={{
+            transform: `scaleX(${progress / 100})`,
+            transition: "transform 30ms linear",
+          }}
+        />
       </div>
+
       <style>{`
         @keyframes preloaderLogo {
-          from { opacity: 0; transform: scale(0.8); }
-          to { opacity: 1; transform: scale(1); }
+          from {
+            opacity: 0;
+            transform: scale(0.8);
+          }
+          to {
+            opacity: 1;
+            transform: scale(1);
+          }
         }
       `}</style>
     </div>
