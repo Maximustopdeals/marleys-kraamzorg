@@ -193,7 +193,7 @@ export default function OverMijClient() {
               },
               {
                 title: "Marley's Kraamzorg Familie",
-                text: "Wanneer u kiest voor Marley's Kraamzorg, wordt u niet alleen een cliënt; u wordt deel van de Marley's Kraamzorg-familie. Deze familie staat voor betrokkenheid, warmte en zorg die verder gaat dan de kraamperiode zelf.",
+                text: "Wanneer u kiest voor Marley's Kraamzorg, bent u meer dan een cliënt. U wordt onderdeel van de Marley's Kraamzorg-familie. Een familie waarin betrokkenheid, warmte en persoonlijke aandacht centraal staan, ook wanneer de kraamperiode voorbij is.",
               },
             ].map((p, i) => (
               <div
