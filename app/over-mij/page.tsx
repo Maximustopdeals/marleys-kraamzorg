@@ -2,11 +2,10 @@ import type { Metadata } from "next";
 import OverMijClient from "./OverMijClient";
 
 export const metadata: Metadata = {
-  /* ✅ AANGEPAST: alleen unieke titel — de layout-template voegt "| Marley's Kraamzorg" toe */
-  title: "Over Lisa",
+  title: "Over Lisa | Kraamzorg Rotterdam",
 
   description:
-    "Het verhaal achter Marley's Kraamzorg. Lisa vertelt over haar dochter Marley en waarom zij koos voor kleinschalige kraamzorg in Rotterdam.",
+    "Maak kennis met Lisa, oprichter van Marley’s Kraamzorg. Lees haar persoonlijke verhaal en ontdek haar visie op kleinschalige, persoonlijke kraamzorg in Rotterdam.",
 
   robots: {
     index: true,
@@ -24,16 +23,15 @@ export const metadata: Metadata = {
     locale: "nl_NL",
     url: "https://www.marleyskraamzorg.nl/over-mij/",
     siteName: "Marley's Kraamzorg",
-    /* ✅ OG titel mag wél volledig zijn — hier wordt geen template toegepast */
-    title: "Over Lisa | Marley's Kraamzorg Rotterdam",
+    title: "Over Lisa | Marley’s Kraamzorg Rotterdam",
     description:
-      "Het verhaal achter Marley's Kraamzorg. Lisa vertelt over haar dochter Marley en haar missie: persoonlijke kraamzorg in Rotterdam.",
+      "Leer Lisa kennen, het gezicht achter Marley’s Kraamzorg. Ontdek haar persoonlijke verhaal, 12 jaar ervaring en visie op kraamzorg met één vertrouwd gezicht.",
     images: [
       {
         url: "https://www.marleyskraamzorg.nl/images/lisa.jpg",
         width: 800,
         height: 1067,
-        alt: "Lisa - Oprichter van Marley's Kraamzorg in Rotterdam",
+        alt: "Lisa, oprichter en kraamverzorgende bij Marley’s Kraamzorg",
       },
     ],
   },
