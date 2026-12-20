@@ -53,14 +53,14 @@ export default function ReviewsClient() {
               <div className="mb-8 flex items-center justify-center gap-2 lg:justify-start">
                 <span className="text-primary text-xs">✦</span>
                 <span className="font-cinzel text-[11px] uppercase tracking-[0.28em] text-primary">
-                  Ervaringen
+                  Ervaringen van ouders
                 </span>
               </div>
 
               {/* H1 */}
               <h1 className="font-cinzel text-4xl uppercase leading-[1.1] text-berry-dark sm:text-5xl lg:text-6xl">
-                Vertel over uw{" "}
-                <span className="text-primary">ervaring</span>
+                Wat gezinnen zeggen over{" "}
+                <span className="text-primary">Marley’s Kraamzorg</span>
               </h1>
 
               {/* Sierlijn */}

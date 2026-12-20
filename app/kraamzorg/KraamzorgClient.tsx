@@ -1,7 +1,6 @@
 "use client";
 
 import type { ReactNode } from "react";
-import Image from "next/image";
 import Link from "next/link";
 
 const applicationUrl =
@@ -35,22 +34,22 @@ const carePoints = [
 const specialSituations = [
   {
     number: "01",
-    title: "Kraamzorg na een thuisbevalling",
+    title: "Na een thuisbevalling",
     text: "Na een thuisbevalling zijn rust en vertrouwdheid belangrijk. Ik ondersteun je bij de verzorging van je baby, je herstel en de eerste dagen samen.",
   },
   {
     number: "02",
-    title: "Kraamzorg na een ziekenhuisbevalling",
+    title: "Na een ziekenhuisbevalling",
     text: "De overgang naar huis kan wennen zijn. Ik help je thuis vertrouwd te raken met de verzorging van je baby en kijk samen met jou wat er nodig is.",
   },
   {
     number: "03",
-    title: "Kraamzorg voor alleenstaande ouders",
+    title: "Als je alleenstaand ouder bent",
     text: "Als je de kraamperiode alleen doormaakt, kan extra praktische ondersteuning prettig zijn. Ik besteed aandacht aan jouw vragen, de babyverzorging en de dagelijkse dingen die op je afkomen.",
   },
   {
     number: "04",
-    title: "Kraamzorg na een vroeggeboorte",
+    title: "Na een vroeggeboorte",
     text: "Na een vroeggeboorte kan de thuiskomst veel vragen oproepen. Ik stem mijn begeleiding af op de afspraken en adviezen van de betrokken zorgverleners.",
   },
 ];
@@ -73,26 +72,35 @@ const registrationSteps = [
   },
 ];
 
-const faqs = [
+type Faq = {
+  q: string;
+  a: string;
+  link?: {
+    href: string;
+    label: string;
+  };
+};
+
+const faqs: Faq[] = [
   {
     q: "Wat houdt persoonlijke kraamzorg precies in?",
     a: "Persoonlijke kraamzorg betekent dat je tijdens de hele kraamperiode begeleiding krijgt van één vaste kraamverzorgende. Ik help bij de verzorging van je baby en je herstel, en geef praktische uitleg en ondersteuning bij voeding.",
   },
   {
     q: "Wat doet een kraamverzorgende tijdens de kraamweek?",
-    a: "Een kraamverzorgende helpt thuis bij de verzorging van moeder en baby, controleert hoe het met jullie gaat en geeft uitleg en advies. Ze werkt samen met je verloskundige.",
+    a: "Een kraamverzorgende helpt thuis bij de verzorging van moeder en baby, houdt in de gaten hoe het met jullie gaat en geeft uitleg en advies. Daarbij werkt zij samen met je verloskundige.",
   },
   {
     q: "Hoeveel uur kraamzorg krijg ik?",
-    a: "Je hebt recht op minimaal 24 en maximaal 80 uur kraamzorg. Tijdens de intake bespreken we hoeveel uur bij jouw situatie past.",
+    a: "Je hebt recht op minimaal 24 en maximaal 80 uur kraamzorg. Het aantal uren wordt afgestemd op jouw zorgbehoefte en de indicatie. Tijdens de intake bespreken we wat bij jouw situatie past.",
   },
   {
     q: "Wordt kraamzorg vergoed door de zorgverzekering?",
-    a: "Ja, kraamzorg valt onder de basisverzekering. Je betaalt wel een eigen bijdrage per uur: € 5,70 in 2026 en € 6,00 in 2027. Een aanvullende verzekering vergoedt dit vaak (deels). Kijk voor de voorwaarden in je polis.",
+    a: "Kraamzorg valt onder de basisverzekering. Je betaalt wel een wettelijke eigen bijdrage per uur: € 5,70 in 2026 en € 6,00 vanaf 1 januari 2027. Een aanvullende verzekering kan deze bijdrage geheel of gedeeltelijk vergoeden. Controleer hiervoor de voorwaarden van je polis.",
   },
   {
     q: "Wanneer kan ik het beste kraamzorg aanvragen?",
-    a: "Meld je bij voorkeur aan vanaf week 12 en uiterlijk in week 16 van je zwangerschap. Zo kunnen we op tijd kennismaken en de mogelijkheden en beschikbaarheid bespreken.",
+    a: "Je kunt je bij voorkeur vanaf de twaalfde zwangerschapsweek aanmelden. Zo is er voldoende tijd om kennis te maken en de mogelijkheden en beschikbaarheid te bespreken. Wacht bij voorkeur niet te lang met aanmelden.",
   },
   {
     q: "Krijg ik bij Marley's Kraamzorg steeds dezelfde kraamverzorgende?",
@@ -100,7 +108,7 @@ const faqs = [
   },
   {
     q: "Kan ik kraamzorg aanvragen na een ziekenhuisbevalling?",
-    a: "Ja. Ook na een ziekenhuisbevalling kom ik thuis bij je langs, zodat je rustig kunt wennen aan de nieuwe situatie.",
+    a: "Ja. Ook na een ziekenhuisbevalling kan ik je thuis begeleiden. We kijken samen wat je nodig hebt om vertrouwd te raken met de verzorging van je baby en de nieuwe situatie.",
   },
   {
     q: "In welke plaatsen biedt Marley's Kraamzorg zorg?",
@@ -170,43 +178,31 @@ function PrimaryButton({
   );
 }
 
-const faqSchema = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: faqs.map((faq) => ({
-    "@type": "Question",
-    name: faq.q,
-    acceptedAnswer: {
-      "@type": "Answer",
-      text: faq.a,
-    },
-  })),
-};
-
 export default function KraamzorgClient() {
   return (
     <>
       {/* HERO */}
-      <section className="relative isolate overflow-hidden bg-[#FDF9F4] pb-24 pt-32 sm:pb-28 lg:pb-36 lg:pt-40">
+      <section className="relative isolate overflow-hidden bg-[#FDF9F4] pb-28 pt-32 sm:pb-32 lg:pb-40 lg:pt-40">
         <div
-          className="pointer-events-none absolute -left-48 top-0 -z-10 h-[600px] w-[600px] rounded-full bg-[#F5C8D8]/20 blur-3xl"
+          className="pointer-events-none absolute -left-48 -top-32 -z-10 h-[600px] w-[600px] rounded-full bg-[#F5C8D8]/15 blur-3xl"
           aria-hidden="true"
         />
 
         <div
-          className="pointer-events-none absolute -bottom-48 right-0 -z-10 h-[550px] w-[550px] rounded-full bg-primary/5 blur-3xl"
+          className="pointer-events-none absolute -bottom-48 right-0 -z-10 h-[500px] w-[500px] rounded-full bg-primary/[0.035] blur-3xl"
           aria-hidden="true"
         />
 
         <div className="mx-auto max-w-[1500px] px-6 md:px-10 lg:px-14">
-          <div className="grid items-center gap-16 lg:grid-cols-[1.08fr_0.92fr] lg:gap-20">
-            {/* Hero tekst */}
+          <div className="grid items-center gap-10 lg:grid-cols-[1.08fr_0.92fr] lg:gap-12">
             <div className="relative z-10 max-w-3xl">
               <SectionEyebrow>Kraamzorg thuis</SectionEyebrow>
 
-              <h1 className="max-w-[850px] font-cinzel text-[2.55rem] leading-[1.2] text-primary sm:text-5xl lg:text-[4.15rem]">
+              <h1 className="max-w-[850px] font-cinzel text-[2.45rem] leading-[1.25] text-primary sm:text-5xl lg:text-[4.15rem]">
                 Persoonlijke kraamzorg
-                <span className="mt-2 block">met één vast gezicht.</span>
+                <span className="mt-2 block text-[#4A1A3D]">
+                  met één vast gezicht.
+                </span>
               </h1>
 
               <div className="mt-8 h-px w-20 bg-primary/40" />
@@ -238,8 +234,7 @@ export default function KraamzorgClient() {
                 </a>
               </div>
 
-              {/* Vertrouwenspunten */}
-              <div className="mt-12 grid max-w-[620px] grid-cols-1 gap-5 border-t border-[#4A1A3D]/15 pt-7 sm:grid-cols-3 sm:gap-6">
+              <div className="mt-12 grid max-w-[850px] grid-cols-2 gap-x-6 gap-y-7 border-t border-[#4A1A3D]/15 pt-7 lg:grid-cols-4 lg:gap-6">
                 <div>
                   <p className="font-cinzel text-2xl text-primary">01</p>
                   <p className="mt-2 font-sans text-xs leading-relaxed text-[#4A1A3D]/75">
@@ -260,49 +255,81 @@ export default function KraamzorgClient() {
                     Aandacht voor het hele gezin
                   </p>
                 </div>
+
+                <div>
+                  <p className="font-cinzel text-2xl text-primary">KCKZ</p>
+                  <p className="mt-2 font-sans text-xs leading-relaxed text-[#4A1A3D]/75">
+                    Gecertificeerd
+                  </p>
+                </div>
               </div>
             </div>
 
-            {/* Editorial beeldcompositie */}
-            <div className="relative mx-auto w-full max-w-[590px] lg:ml-auto">
+            {/* Beeldloze M-compositie */}
+            <div className="relative mx-auto flex min-h-[360px] w-full max-w-[570px] items-center justify-center sm:min-h-[470px] lg:min-h-[590px]">
               <div
-                className="absolute -right-4 -top-4 h-full w-full border border-primary/30 sm:-right-7 sm:-top-7"
+                className="absolute inset-x-8 inset-y-5 border border-primary/20 sm:inset-x-12 sm:inset-y-8"
                 aria-hidden="true"
               />
 
-              <div className="absolute -left-7 top-10 hidden h-28 w-px bg-primary/35 lg:block" />
+              <div
+                className="absolute inset-x-14 inset-y-11 border border-primary/[0.08] sm:inset-x-20 sm:inset-y-16"
+                aria-hidden="true"
+              />
 
-              <div className="relative aspect-[4/5] overflow-hidden bg-[#F5C8D8]/20">
-                <Image
-                  src="/images/afbeelding-pasgeboren-baby.webp"
-                  alt="Pasgeboren baby tijdens de eerste dagen van de kraamperiode"
-                  fill
-                  priority
-                  sizes="(max-width: 1024px) 90vw, 45vw"
-                  className="object-cover"
-                />
-
-                <div className="absolute inset-0 bg-gradient-to-t from-[#4A1A3D]/35 via-transparent to-transparent" />
-
-                <p className="absolute right-5 top-6 font-cinzel text-[9px] uppercase tracking-[0.28em] text-white sm:right-7 sm:top-8">
-                  Marley&apos;s Kraamzorg
-                </p>
+              <div
+                className="pointer-events-none absolute inset-0 flex select-none items-center justify-center overflow-hidden"
+                aria-hidden="true"
+              >
+                <span className="translate-y-[-2%] font-cinzel text-[18rem] leading-none text-primary/[0.13] sm:text-[23rem] lg:text-[27rem]">
+                  M
+                </span>
               </div>
 
-              <div className="absolute -bottom-8 left-0 max-w-[290px] border-l-[3px] border-primary bg-white px-6 py-5 shadow-[0_18px_50px_rgba(74,26,61,0.12)] sm:-left-10 sm:px-8 sm:py-7">
-                <p className="font-cinzel text-lg leading-[1.5] text-primary sm:text-xl">
-                  Met aandacht,
-                  <span className="block text-[#4A1A3D]">
-                    vanaf het eerste moment.
+              <div className="relative z-10 flex flex-col items-center px-8 text-center">
+                <span className="mb-5 h-12 w-px bg-primary/45" />
+
+                <p className="font-cinzel text-[10px] uppercase tracking-[0.32em] text-primary sm:text-xs">
+                  Marley’s Kraamzorg
+                </p>
+
+                <div className="mt-7 flex items-center gap-4">
+                  <span className="h-px w-10 bg-primary/40 sm:w-16" />
+                  <span className="font-cinzel text-sm tracking-[0.28em] text-primary/70">
+                    ROTTERDAM
+                  </span>
+                  <span className="h-px w-10 bg-primary/40 sm:w-16" />
+                </div>
+
+                <p className="mt-9 max-w-[300px] font-cinzel text-2xl leading-[1.6] text-[#4A1A3D] sm:text-3xl">
+                  Aandacht voor
+                  <span className="block text-primary">
+                    een nieuw begin.
                   </span>
                 </p>
+
+                <span className="mt-8 h-12 w-px bg-primary/45" />
               </div>
 
               <span
-                className="absolute -bottom-12 right-0 font-cinzel text-[10px] uppercase tracking-[0.25em] text-primary/65"
+                className="absolute left-0 top-1/4 hidden -rotate-90 font-cinzel text-[9px] uppercase tracking-[0.28em] text-primary/65 sm:block"
                 aria-hidden="true"
               >
-                Persoonlijk · Vertrouwd · Deskundig
+                Persoonlijk · Vertrouwd
+              </span>
+
+              <span
+                className="absolute bottom-1 right-0 hidden rotate-90 font-cinzel text-[9px] uppercase tracking-[0.28em] text-primary/65 sm:block"
+                aria-hidden="true"
+              >
+                Met aandacht
+              </span>
+
+              <span
+                className="absolute -bottom-5 right-5 font-cinzel text-[9px] uppercase tracking-[0.24em] text-primary/60 sm:right-12"
+                aria-hidden="true"
+              >
+                Eén vertrouwd gezicht
               </span>
             </div>
           </div>
@@ -355,12 +382,10 @@ export default function KraamzorgClient() {
           </div>
 
           <div className="mt-20 border-t border-[#4A1A3D]/15 lg:mt-24">
-            {carePoints.map((point, index) => (
+            {carePoints.map((point) => (
               <article
                 key={point.number}
-                className={`grid gap-5 border-b border-[#4A1A3D]/15 py-9 sm:grid-cols-[75px_0.85fr_1.15fr] sm:items-start sm:gap-10 lg:py-11 ${
-                  index % 2 === 1 ? "sm:pl-10 lg:pl-20" : ""
-                }`}
+                className="grid gap-5 border-b border-[#4A1A3D]/15 py-9 sm:grid-cols-[75px_minmax(0,0.85fr)_minmax(0,1.15fr)] sm:items-start sm:gap-10 lg:py-11"
               >
                 <span className="font-cinzel text-2xl text-primary/60">
                   {point.number}
@@ -398,8 +423,10 @@ export default function KraamzorgClient() {
 
               <h2 className="max-w-[600px] font-cinzel text-3xl leading-[1.35] text-white sm:text-4xl lg:text-[3.1rem]">
                 Kraamzorg in jouw situatie:
-                <span className="mt-2 block text-[#F5C8D8]">
-                  thuis, ziekenhuis, alleen of na een vroeggeboorte.
+                <span className="mt-2 block font-sans text-xl leading-[1.6] text-[#F5C8D8] sm:text-2xl lg:text-[1.75rem]">
+                  Of je nu thuis bevalt, in het ziekenhuis ligt, alleen bent of
+                  na een vroeggeboorte kraamzorg nodig hebt. Wij stemmen de zorg
+                  af op jouw situatie.
                 </span>
               </h2>
 
@@ -453,15 +480,16 @@ export default function KraamzorgClient() {
 
               <h2 className="font-cinzel text-3xl leading-[1.3] text-primary sm:text-4xl lg:text-[3.2rem]">
                 Kraamzorg aanvragen:
-                <span className="mt-2 block">zo werkt het.</span>
+                <span className="mt-2 block font-sans text-xl leading-[1.6] text-[#4A1A3D] sm:text-2xl lg:text-[1.75rem]">
+                  Zo werkt het.
+                </span>
               </h2>
 
               <p className="mt-8 max-w-xl font-sans text-lg leading-[1.9] text-[#4A1A3D]/80">
                 Wil je persoonlijke kraamzorg regelen? Meld je dan aan via het
                 online aanmeldformulier. Daarna neem ik persoonlijk contact met
-                je op om de mogelijkheden en jouw wensen te bespreken. Meld je
-                het liefst aan vanaf week 12 en uiterlijk in week 16 van je
-                zwangerschap.
+                je op om de mogelijkheden en jouw wensen te bespreken. Je kunt
+                je bij voorkeur vanaf week 12 van je zwangerschap aanmelden.
               </p>
 
               <div className="mt-12">
@@ -494,7 +522,6 @@ export default function KraamzorgClient() {
               </div>
             </div>
 
-            {/* Persoonlijk contact */}
             <div className="relative lg:ml-8">
               <div
                 className="absolute -bottom-5 -left-5 h-full w-full border border-primary/30"
@@ -553,9 +580,9 @@ export default function KraamzorgClient() {
               <SectionEyebrow>Goed om te weten</SectionEyebrow>
 
               <h2 className="font-cinzel text-3xl leading-[1.3] text-primary sm:text-4xl lg:text-[3.1rem]">
-                Veelgestelde
-                <span className="mt-2 block">
-                  vragen over persoonlijke kraamzorg.
+                Veelgestelde vragen
+                <span className="mt-2 block font-sans text-xl leading-[1.6] text-[#4A1A3D] sm:text-2xl lg:text-[1.75rem]">
+                  over persoonlijke kraamzorg.
                 </span>
               </h2>
 
@@ -623,7 +650,7 @@ export default function KraamzorgClient() {
                       {faq.a}
                     </p>
 
-                    {"link" in faq && faq.link && (
+                    {faq.link && (
                       <Link
                         href={faq.link.href}
                         className="mt-4 inline-flex border-b border-primary/40 pb-1 font-cinzel text-[10px] uppercase tracking-[0.15em] text-primary transition-colors hover:border-primary hover:text-[#4A1A3D] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
@@ -642,7 +669,7 @@ export default function KraamzorgClient() {
       {/* AFSLUITENDE CTA */}
       <section className="bg-[#FDF9F4] py-24 sm:py-28">
         <div className="mx-auto max-w-[1400px] px-6 md:px-10 lg:px-14">
-          <div className="relative overflow-hidden border border-primary/10 bg-[#F9EDF2] px-8 py-14 sm:px-14 sm:py-16 lg:px-20 lg:py-20">
+          <div className="relative overflow-hidden border border-primary/15 bg-white px-8 py-14 sm:px-14 sm:py-16 lg:px-20 lg:py-20">
             <div
               className="pointer-events-none absolute -right-20 -top-32 h-[400px] w-[400px] rounded-full border border-primary/10"
               aria-hidden="true"
@@ -676,25 +703,17 @@ export default function KraamzorgClient() {
                   Kraamzorg aanvragen
                 </PrimaryButton>
 
-                <Link
+                                <Link
                   href="/contact/"
                   className="inline-flex min-h-12 items-center justify-center border-b border-primary/40 px-2 font-cinzel text-[11px] uppercase tracking-[0.15em] text-[#4A1A3D] transition-colors hover:border-primary hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
                 >
-                  Stel je vraag
+                  Eerst contact opnemen
                 </Link>
               </div>
             </div>
           </div>
         </div>
       </section>
-
-      {/* FAQ STRUCTURED DATA */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(faqSchema).replace(/</g, "\\u003c"),
-        }}
-      />
     </>
   );
 }
