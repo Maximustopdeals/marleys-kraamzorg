@@ -1,6 +1,8 @@
-import type { Metadata, Viewport } from "next"; 
+import type { Metadata, Viewport } from "next";
 import { Cinzel, Open_Sans } from "next/font/google";
+
 import "./globals.css";
+
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import JsonLd from "@/components/JsonLd";
@@ -8,12 +10,12 @@ import ClientWidgets from "@/components/ClientWidgets";
 
 const cinzel = Cinzel({
   subsets: ["latin"],
-  weight: "500",
+  weight: ["400", "500"],
   variable: "--font-cinzel",
   display: "swap",
   preload: true,
   adjustFontFallback: true,
-  fallback: ["Georgia", "serif"], // ✅ NIEUW: Voorkomt de Layout Shift
+  fallback: ["Georgia", "serif"],
 });
 
 const openSans = Open_Sans({
@@ -22,7 +24,7 @@ const openSans = Open_Sans({
   variable: "--font-open-sans",
   display: "swap",
   adjustFontFallback: true,
-  fallback: ["Arial", "sans-serif"], // ✅ NIEUW: Voorkomt de Layout Shift
+  fallback: ["Arial", "sans-serif"],
 });
 
 export const viewport: Viewport = {
@@ -33,12 +35,15 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.marleyskraamzorg.nl"),
+
   title: {
     default: "Kraamzorg Rotterdam | met een Vast Gezicht",
     template: "%s | Marley's Kraamzorg",
   },
+
   description:
     "Kraamzorg in Rotterdam, vernoemd naar dochtertje Marley. Persoonlijke zorg, één vast gezicht. Plan een vrijblijvende intake.",
+
   openGraph: {
     type: "website",
     locale: "nl_NL",
@@ -56,13 +61,17 @@ export const metadata: Metadata = {
       },
     ],
   },
+
   twitter: {
     card: "summary_large_image",
     title: "Kraamzorg Rotterdam | met een Vast Gezicht",
     description:
       "Eén vast gezicht, 24/7 bereikbaar. Verzekerd van een warme start.",
-    images: ["https://www.marleyskraamzorg.nl/images/hero-banner.jpg"],
+    images: [
+      "https://www.marleyskraamzorg.nl/images/hero-banner.jpg",
+    ],
   },
+
   robots: {
     index: true,
     follow: true,
@@ -75,18 +84,27 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
+
   icons: {
     icon: "/images/favicon.png",
     shortcut: "/images/favicon.png",
     apple: "/images/favicon.png",
   },
+
   verification: {
     google: "HDkkplgZsbxIfjiX_7m2RFRZVJpi9O-z3WTJD9EoHO0",
   },
+
   alternates: {
     canonical: "https://www.marleyskraamzorg.nl",
   },
-  authors: [{ name: "Lisa - Marley's Kraamzorg" }],
+
+  authors: [
+    {
+      name: "Lisa - Marley's Kraamzorg",
+    },
+  ],
+
   category: "Kraamzorg",
   classification: "Healthcare / Maternity Care",
   referrer: "origin-when-cross-origin",
@@ -94,23 +112,28 @@ export const metadata: Metadata = {
 
 export default function RootLayout({
   children,
-}: {
+}: Readonly<{
   children: React.ReactNode;
-}) {
+}>) {
   return (
     <html lang="nl" className="scroll-smooth">
       <body
         className={`${cinzel.variable} ${openSans.variable} min-h-screen antialiased`}
       >
         <JsonLd />
+
         <a href="#main-content" className="skip-link">
           Sla navigatie over
         </a>
+
         <Navbar />
+
         <main id="main-content" tabIndex={-1}>
           {children}
         </main>
+
         <Footer />
+
         <ClientWidgets />
       </body>
     </html>

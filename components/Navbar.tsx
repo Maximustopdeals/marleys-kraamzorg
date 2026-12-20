@@ -14,13 +14,17 @@ const navLinks = [
   { label: "Contact", href: "/contact/" },
 ];
 
+const aanmeldenUrl =
+  "https://marleyskraamzorg.mijngeboortezorg.nl/Aanvragen/kraamzorg?mode=frame";
+
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [menuPathname, setMenuPathname] = useState("");
 
   const pathname = usePathname();
 
-  const isMobileMenuOpen = mobileOpen && menuPathname === pathname;
+  const isMobileMenuOpen =
+    mobileOpen && menuPathname === pathname;
 
   useEffect(() => {
     document.body.style.overflow = isMobileMenuOpen ? "hidden" : "";
@@ -29,6 +33,20 @@ export default function Navbar() {
       document.body.style.overflow = "";
     };
   }, [isMobileMenuOpen]);
+
+  useEffect(() => {
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMobileOpen(false);
+      }
+    };
+
+    window.addEventListener("keydown", handleEscape);
+
+    return () => {
+      window.removeEventListener("keydown", handleEscape);
+    };
+  }, []);
 
   const openMobileMenu = () => {
     setMenuPathname(pathname);
@@ -46,33 +64,34 @@ export default function Navbar() {
 
   return (
     <>
-      <nav className="fixed top-0 left-0 right-0 z-[900] bg-white shadow-[0_1px_0_rgba(74,26,61,0.08)]">
-        <div className="max-w-[1440px] mx-auto flex items-center justify-between h-[72px] px-4 md:px-6 lg:px-8">
-          {/* Logo */}
+      <nav className="fixed left-0 right-0 top-0 z-[900] border-b border-berry-dark/[0.08] bg-white">
+        <div className="mx-auto flex h-[76px] max-w-[1480px] items-center justify-between px-5 sm:px-8 lg:h-[84px] lg:px-12">
           <Link
             href="/"
-            className="flex-shrink-0 z-10 relative h-10 md:h-12 w-[120px] md:w-[145px]"
+            onClick={closeMobileMenu}
+            className="relative z-10 h-12 w-[145px] flex-shrink-0 sm:h-14 sm:w-[165px]"
+            aria-label="Marley's Kraamzorg - home"
           >
             <Image
               src="/images/logo.webp"
               alt="Marley's Kraamzorg"
               fill
               priority
-              className="object-contain"
-              sizes="145px"
+              className="object-contain object-left"
+              sizes="165px"
             />
           </Link>
 
-          {/* Desktop Nav Links */}
-          <div className="hidden md:flex items-center gap-8">
+          <div className="hidden items-center gap-6 lg:flex xl:gap-9">
             {navLinks.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
-                className={`font-cinzel text-sm uppercase tracking-[0.04em] transition-colors duration-150 ${
+                aria-current={isActive(link.href) ? "page" : undefined}
+                className={`relative py-2 font-cinzel text-[12px] uppercase tracking-[0.055em] transition-colors duration-300 after:absolute after:bottom-0 after:left-0 after:h-px after:bg-primary after:transition-all after:duration-300 ${
                   isActive(link.href)
-                    ? "text-primary"
-                    : "text-berry-dark"
+                    ? "text-primary after:w-full"
+                    : "text-berry-dark after:w-0 hover:text-primary hover:after:w-full"
                 }`}
               >
                 {link.label}
@@ -80,116 +99,114 @@ export default function Navbar() {
             ))}
           </div>
 
-          {/* CTA Button */}
           <a
-            href="https://marleyskraamzorg.mijngeboortezorg.nl/Aanvragen/kraamzorg?mode=frame"
+            href={aanmeldenUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden md:inline-flex items-center justify-center font-cinzel uppercase tracking-[0.06em] text-xs rounded-full transition-all duration-300 h-11 px-6 bg-primary text-cream shadow-glow hover:bg-primary-hover hover:shadow-glow-hover hover:-translate-y-0.5"
+            className="hidden min-h-[46px] items-center justify-center bg-primary px-7 font-cinzel text-[10px] uppercase tracking-[0.13em] text-white transition-colors duration-300 hover:bg-primary-hover lg:inline-flex"
           >
             Meld je aan
           </a>
 
-          {/* Hamburger */}
           <button
             type="button"
-            onClick={isMobileMenuOpen ? closeMobileMenu : openMobileMenu}
-            className="md:hidden relative z-10 w-12 h-12 flex items-center justify-center"
+            onClick={
+              isMobileMenuOpen ? closeMobileMenu : openMobileMenu
+            }
+            className="relative z-[920] flex h-12 w-12 items-center justify-center text-berry-dark transition-colors hover:text-primary lg:hidden"
             aria-label={isMobileMenuOpen ? "Sluit menu" : "Open menu"}
             aria-expanded={isMobileMenuOpen}
             aria-controls="mobile-navigation"
           >
-            <div className="relative w-6 h-4">
+            <span className="relative block h-[22px] w-[27px]">
               <span
                 aria-hidden="true"
-                className={`absolute left-0 w-6 h-0.5 bg-berry-dark transition-all duration-300 ${
+                className={`absolute left-0 top-0 h-[2px] bg-current transition-all duration-300 ${
                   isMobileMenuOpen
-                    ? "top-1/2 -translate-y-1/2 rotate-45"
-                    : "top-0"
+                    ? "top-[10px] w-[27px] rotate-45"
+                    : "w-[27px]"
                 }`}
               />
+
               <span
                 aria-hidden="true"
-                className={`absolute left-0 w-6 h-0.5 bg-berry-dark transition-all duration-300 ${
+                className={`absolute left-0 top-[10px] h-[2px] w-[19px] bg-current transition-all duration-300 ${
                   isMobileMenuOpen
-                    ? "top-1/2 -translate-y-1/2 -rotate-45"
-                    : "bottom-0"
+                    ? "translate-x-2 opacity-0"
+                    : "opacity-100"
                 }`}
               />
-            </div>
+
+              <span
+                aria-hidden="true"
+                className={`absolute bottom-0 right-0 h-[2px] bg-current transition-all duration-300 ${
+                  isMobileMenuOpen
+                    ? "bottom-[10px] w-[27px] -rotate-45"
+                    : "w-[23px]"
+                }`}
+              />
+            </span>
           </button>
         </div>
       </nav>
 
-      {/* Mobile Menu */}
       <div
         id="mobile-navigation"
         aria-hidden={!isMobileMenuOpen}
-        className={`fixed inset-0 z-[850] bg-white transition-transform duration-400 md:hidden ${
-          isMobileMenuOpen ? "translate-x-0" : "translate-x-full"
+        inert={!isMobileMenuOpen}
+        className={`fixed inset-0 z-[910] bg-white transition-all duration-300 lg:hidden ${
+          isMobileMenuOpen
+            ? "visible translate-x-0 opacity-100"
+            : "invisible translate-x-4 opacity-0"
         }`}
       >
-        <button
-          type="button"
-          onClick={closeMobileMenu}
-          className="absolute top-4 right-4 w-12 h-12 flex items-center justify-center z-10"
-          aria-label="Sluit menu"
-          tabIndex={isMobileMenuOpen ? 0 : -1}
-        >
-          <svg
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="#4A1A3D"
-            strokeWidth="2"
-            strokeLinecap="round"
-            aria-hidden="true"
-          >
-            <line x1="18" y1="6" x2="6" y2="18" />
-            <line x1="6" y1="6" x2="18" y2="18" />
-          </svg>
-        </button>
+        <div className="flex h-full flex-col px-8 pb-10 pt-28 sm:px-12">
+          <div className="mb-9 border-b border-berry-dark/15 pb-5">
+            <p className="font-cinzel text-[10px] uppercase tracking-[0.24em] text-primary">
+              Marley&apos;s Kraamzorg
+            </p>
+          </div>
 
-        <div className="flex flex-col items-center justify-center h-full gap-8 px-8">
-          <Link
-            href="/"
-            onClick={closeMobileMenu}
-            tabIndex={isMobileMenuOpen ? 0 : -1}
-            className="mb-4 relative h-14 w-[160px]"
+          <nav
+            aria-label="Mobiele navigatie"
+            className="flex flex-col"
           >
-            <Image
-              src="/images/logo.webp"
-              alt="Marley's Kraamzorg"
-              fill
-              className="object-contain"
-              sizes="160px"
-            />
-          </Link>
+            {navLinks.map((link, index) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                onClick={closeMobileMenu}
+                aria-current={isActive(link.href) ? "page" : undefined}
+                tabIndex={isMobileMenuOpen ? 0 : -1}
+                className={`flex items-center justify-between border-b border-berry-dark/10 py-5 font-cinzel text-xl uppercase tracking-[0.045em] transition-colors duration-200 sm:text-2xl ${
+                  isActive(link.href)
+                    ? "text-primary"
+                    : "text-berry-dark hover:text-primary"
+                }`}
+              >
+                <span>{link.label}</span>
+                <span className="font-cinzel text-sm text-primary/60">
+                  0{index + 1}
+                </span>
+              </Link>
+            ))}
+          </nav>
 
-          {navLinks.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              onClick={closeMobileMenu}
+          <div className="mt-auto">
+            <a
+              href={aanmeldenUrl}
+              target="_blank"
+              rel="noopener noreferrer"
               tabIndex={isMobileMenuOpen ? 0 : -1}
-              className={`font-cinzel text-2xl uppercase tracking-wider transition-colors duration-150 ${
-                isActive(link.href) ? "text-primary" : "text-berry-dark"
-              }`}
+              className="flex min-h-[54px] w-full items-center justify-center bg-primary px-7 font-cinzel text-[11px] uppercase tracking-[0.14em] text-white transition-colors duration-300 hover:bg-primary-hover"
             >
-              {link.label}
-            </Link>
-          ))}
+              Meld je aan
+            </a>
 
-          <a
-            href="https://marleyskraamzorg.mijngeboortezorg.nl/Aanvragen/kraamzorg?mode=frame"
-            target="_blank"
-            rel="noopener noreferrer"
-            tabIndex={isMobileMenuOpen ? 0 : -1}
-            className="btn-primary mt-8 w-full max-w-xs"
-          >
-            Meld je aan
-          </a>
+            <p className="mt-5 text-center font-cinzel text-[9px] uppercase tracking-[0.16em] text-berry-dark/50">
+              Persoonlijke kraamzorg in Rotterdam
+            </p>
+          </div>
         </div>
       </div>
     </>
