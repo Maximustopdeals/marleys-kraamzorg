@@ -547,26 +547,36 @@ export default function OverMijClient() {
 
             <div className="border-t border-primary/20">
               {frequentlyAskedQuestions.map((item, index) => (
-                <article
+                <details
                   key={item.question}
-                  className="border-b border-primary/20 py-7 sm:py-8"
+                  open={index === 0}
+                  className="group border-b border-primary/20 py-6 sm:py-7"
                 >
-                  <div className="grid gap-3 sm:grid-cols-[42px,1fr] sm:gap-5">
-                    <span className="font-cinzel text-sm text-primary/55">
-                      {String(index + 1).padStart(2, "0")}
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-6 [&::-webkit-details-marker]:hidden">
+                    <h3 className="font-cinzel text-lg leading-[1.5] text-black sm:text-xl">
+                      {item.question}
+                    </h3>
+                    <span
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-primary/25 text-primary transition-all duration-300 group-open:rotate-45 group-open:bg-primary group-open:text-white motion-reduce:transition-none"
+                      aria-hidden="true"
+                    >
+                      <svg
+                        width="14"
+                        height="14"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                      >
+                        <path d="M12 5v14M5 12h14" />
+                      </svg>
                     </span>
-
-                    <div>
-                      <h3 className="font-cinzel text-lg leading-[1.5] text-black sm:text-xl">
-                        {item.question}
-                      </h3>
-
-                      <p className="mt-4 font-sans text-base leading-[1.85] text-black/70">
-                        {item.answer}
-                      </p>
-                    </div>
+                  </summary>
+                  <div className="max-w-2xl pb-2 pr-12 pt-5 font-sans text-base leading-[1.85] text-black/70">
+                    {item.answer}
                   </div>
-                </article>
+                </details>
               ))}
             </div>
           </div>

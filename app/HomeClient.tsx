@@ -133,7 +133,7 @@ function HomeHero() {
 
 function PillarsSection() {
   return (
-    <section className="bg-white pb-20 pt-14 sm:pb-24 sm:pt-16 lg:pb-32 lg:pt-20">
+    <section className="bg-cream pb-20 pt-14 sm:pb-24 sm:pt-16 lg:pb-32 lg:pt-20">
       <div className="mx-auto max-w-[1480px] px-6 sm:px-10 lg:px-12">
         <div className="grid gap-8 border-t border-berry-dark/15 pt-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-end lg:gap-20">
           <div>

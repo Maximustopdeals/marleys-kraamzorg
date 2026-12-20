@@ -3,8 +3,8 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import {
   werkgebieden,
-  getWerkgebiedBySlug,
-  getAllSlugs,
+  getWerkgebied,
+  faqFor,
 } from "@/data/werkgebieden";
 
 interface Props {
@@ -12,12 +12,12 @@ interface Props {
 }
 
 export async function generateStaticParams() {
-  return getAllSlugs().map((slug) => ({ slug }));
+  return werkgebieden.map((w) => ({ slug: w.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const area = getWerkgebiedBySlug(slug);
+  const area = getWerkgebied(slug);
   if (!area) return {};
 
   return {
@@ -53,10 +53,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function WerkgebiedDetailPage({ params }: Props) {
   const { slug } = await params;
-  const area = getWerkgebiedBySlug(slug);
+  const area = getWerkgebied(slug);
   if (!area) notFound();
 
   const otherAreas = werkgebieden.filter((w) => w.slug !== slug);
+  const faqs = faqFor(area);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -138,7 +139,7 @@ export default async function WerkgebiedDetailPage({ params }: Props) {
 
           {/* H1 */}
           <h1 className="font-cinzel text-4xl uppercase leading-[1.1] text-berry-dark sm:text-5xl lg:text-6xl">
-            {area.heroH1.replace(/ \| Marley's Kraamzorg$/, "")}
+            {area.h1}
           </h1>
 
           {/* Sierlijn */}
@@ -150,7 +151,7 @@ export default async function WerkgebiedDetailPage({ params }: Props) {
 
           {/* Subtitel */}
           <p className="mx-auto max-w-2xl font-sans text-lg leading-relaxed text-berry-dark/80 sm:text-xl">
-            {area.heroSubtitle}
+            {area.lead}
           </p>
 
           {/* CTA's */}
@@ -202,13 +203,13 @@ export default async function WerkgebiedDetailPage({ params }: Props) {
         </div>
       </section>
 
-      {/* ═══════ WAAROM ═══════ */}
+      {/* ═══════ LOKAAL ═══════ */}
       <section className="bg-white py-24 sm:py-32">
         <div className="mx-auto max-w-3xl px-6 md:px-10">
-          <p className="eyebrow mb-4">Waarom hier</p>
+          <p className="eyebrow mb-4">Lokaal</p>
 
           <h2 className="font-cinzel text-2xl uppercase leading-tight text-berry-dark md:text-3xl lg:text-4xl">
-            {area.whyTitle}
+            {area.lokaalTitel}
           </h2>
 
           <div className="mb-8 mt-6 flex items-center gap-4">
@@ -217,34 +218,7 @@ export default async function WerkgebiedDetailPage({ params }: Props) {
           </div>
 
           <div className="space-y-5">
-            {area.whyText.map((paragraph, i) => (
-              <p
-                key={i}
-                className="font-sans text-base leading-relaxed text-berry-dark/80"
-              >
-                {paragraph}
-              </p>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ═══════ OVER ═══════ */}
-      <section className="bg-white py-24 sm:py-32">
-        <div className="mx-auto max-w-3xl px-6 md:px-10">
-          <p className="eyebrow mb-4">Over mij</p>
-
-          <h2 className="font-cinzel text-2xl uppercase leading-tight text-berry-dark md:text-3xl lg:text-4xl">
-            {area.aboutTitle}
-          </h2>
-
-          <div className="mb-8 mt-6 flex items-center gap-4">
-            <span className="h-px w-12 bg-primary/40" />
-            <span className="text-primary text-xs">✦</span>
-          </div>
-
-          <div className="space-y-5">
-            {area.aboutText.map((paragraph, i) => (
+            {area.lokaal.map((paragraph, i) => (
               <p
                 key={i}
                 className="font-sans text-base leading-relaxed text-berry-dark/80"
@@ -257,52 +231,54 @@ export default async function WerkgebiedDetailPage({ params }: Props) {
       </section>
 
       {/* ═══════ WIJKEN ═══════ */}
-      <section className="bg-white py-24 sm:py-32">
-        <div className="mx-auto max-w-3xl px-6 md:px-10">
-          <p className="eyebrow mb-4">Wijken</p>
+      {area.wijken && (
+        <section className="bg-white py-24 sm:py-32">
+          <div className="mx-auto max-w-3xl px-6 md:px-10">
+            <p className="eyebrow mb-4">Wijken</p>
 
-          <h2 className="font-cinzel text-2xl uppercase leading-tight text-berry-dark md:text-3xl lg:text-4xl">
-            {area.wijkenTitle}
-          </h2>
+            <h2 className="font-cinzel text-2xl uppercase leading-tight text-berry-dark md:text-3xl lg:text-4xl">
+              {area.wijken.titel}
+            </h2>
 
-          <div className="mb-8 mt-6 flex items-center gap-4">
-            <span className="h-px w-12 bg-primary/40" />
-            <span className="text-primary text-xs">✦</span>
+            <div className="mb-8 mt-6 flex items-center gap-4">
+              <span className="h-px w-12 bg-primary/40" />
+              <span className="text-primary text-xs">✦</span>
+            </div>
+
+            <p className="mb-10 font-sans text-base leading-relaxed text-berry-dark/80">
+              {area.wijken.intro}
+            </p>
+
+            <ul className="space-y-3">
+              {area.wijken.items.map((wijk, i) => (
+                <li
+                  key={i}
+                  className="flex items-start gap-4 rounded-2xl border border-berry-dark/[0.08] bg-white p-5 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-card-hover"
+                >
+                  <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10">
+                    <svg
+                      width="14"
+                      height="14"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="#9A1E61"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                      <circle cx="12" cy="10" r="3" />
+                    </svg>
+                  </span>
+                  <span className="font-sans text-sm leading-relaxed text-berry-dark/80">
+                    {wijk}
+                  </span>
+                </li>
+              ))}
+            </ul>
           </div>
-
-          <p className="mb-10 font-sans text-base leading-relaxed text-berry-dark/80">
-            {area.wijkenIntro}
-          </p>
-
-          <ul className="space-y-3">
-            {area.wijken.map((wijk, i) => (
-              <li
-                key={i}
-                className="flex items-start gap-4 rounded-2xl border border-berry-dark/[0.08] bg-white p-5 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-card-hover"
-              >
-                <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10">
-                  <svg
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="#9A1E61"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-                    <circle cx="12" cy="10" r="3" />
-                  </svg>
-                </span>
-                <span className="font-sans text-sm leading-relaxed text-berry-dark/80">
-                  {wijk}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* ═══════ FAQ ═══════ */}
       <section className="bg-white py-24 sm:py-32">
@@ -323,14 +299,14 @@ export default async function WerkgebiedDetailPage({ params }: Props) {
           </div>
 
           <div className="mt-12 space-y-4">
-            {area.faq.map((faq) => (
+            {faqs.map((faq) => (
               <details
-                key={faq.question}
+                key={faq.q}
                 className="group rounded-2xl border border-berry-dark/[0.08] bg-white p-6 shadow-card transition-shadow open:shadow-card-hover"
               >
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 [&::-webkit-details-marker]:hidden">
                   <h3 className="font-cinzel text-base uppercase leading-tight text-berry-dark sm:text-lg">
-                    {faq.question}
+                    {faq.q}
                   </h3>
                   <span
                     className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary transition-transform duration-300 group-open:rotate-45"
@@ -351,7 +327,7 @@ export default async function WerkgebiedDetailPage({ params }: Props) {
                   </span>
                 </summary>
                 <p className="mt-4 font-sans text-base leading-relaxed text-berry-dark/75">
-                  {faq.answer}
+                  {faq.a}
                 </p>
               </details>
             ))}
