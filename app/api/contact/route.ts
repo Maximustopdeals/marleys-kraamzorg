@@ -3,8 +3,6 @@ import { Resend } from "resend";
 
 export const runtime = "nodejs";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
-
 const EMAIL_FROM = "Marley's Kraamzorg <info@marleyskraamzorg.nl>";
 const EMAIL_TO = "info@marleyskraamzorg.nl";
 
@@ -40,9 +38,68 @@ function isValidEmail(email: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
+function emailLayout(title: string, intro: string, content: string) {
+  return `<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${escapeHtml(title)}</title>
+</head>
+<body style="margin:0;padding:0;background-color:#FDF9F4;font-family:Arial,Helvetica,sans-serif;color:#333333;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;background-color:#FDF9F4;padding:32px 12px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:640px;border-collapse:separate;border-spacing:0;">
+          <tr>
+            <td style="background-color:#4A1A3D;padding:36px 32px;border-radius:12px 12px 0 0;">
+              <p style="margin:0 0 14px;color:#F5C8D8;font-size:11px;line-height:1.5;letter-spacing:2px;text-transform:uppercase;">
+                Persoonlijke kraamzorg
+              </p>
+              <h1 style="margin:0;color:#FFFFFF;font-family:Georgia,'Times New Roman',serif;font-size:29px;font-weight:normal;line-height:1.35;">
+                ${escapeHtml(title)}
+              </h1>
+              <p style="margin:14px 0 0;color:#F5C8D8;font-size:14px;line-height:1.8;">
+                ${escapeHtml(intro)}
+              </p>
+              <table role="presentation" width="48" cellpadding="0" cellspacing="0" border="0" style="margin-top:23px;">
+                <tr>
+                  <td height="3" style="height:3px;background-color:#9A1E61;font-size:0;line-height:0;">&nbsp;</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color:#FFFFFF;padding:30px 32px 34px;">
+              ${content}
+            </td>
+          </tr>
+          <tr>
+            <td align="center" style="background-color:#4A1A3D;padding:28px 24px;border-radius:0 0 12px 12px;text-align:center;">
+              <p style="margin:0 0 8px;color:#FFFFFF;font-family:Georgia,'Times New Roman',serif;font-size:20px;line-height:1.4;">
+                Marley's Kraamzorg
+              </p>
+              <p style="margin:0;color:#F5C8D8;font-size:12px;line-height:1.8;">
+                Persoonlijke aandacht, vanaf het eerste contact.
+              </p>
+              <p style="margin:14px 0 0;color:#FFFFFF;font-size:12px;line-height:1.6;">
+                info@marleyskraamzorg.nl
+              </p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+}
+
 export async function POST(request: Request) {
   try {
-    if (!process.env.RESEND_API_KEY) {
+    const apiKey = process.env.RESEND_API_KEY;
+
+    if (!apiKey) {
       console.error("RESEND_API_KEY ontbreekt.");
 
       return NextResponse.json(
@@ -53,6 +110,8 @@ export async function POST(request: Request) {
         { status: 503 },
       );
     }
+
+    const resend = new Resend(apiKey);
 
     let body: ContactPayload;
 
@@ -84,7 +143,6 @@ export async function POST(request: Request) {
     const message = clean(body.message, 5000);
     const gevonden = clean(body.gevonden, 150);
 
-    // Verplichte velden controleren.
     if (
       !name ||
       !email ||
@@ -103,7 +161,6 @@ export async function POST(request: Request) {
       );
     }
 
-    // E-mailadres controleren.
     if (!isValidEmail(email)) {
       return NextResponse.json(
         {
@@ -114,7 +171,6 @@ export async function POST(request: Request) {
       );
     }
 
-    // Alle formuliergegevens verzamelen.
     const fields = [
       ["Naam", name],
       ["E-mailadres", email],
@@ -128,39 +184,15 @@ export async function POST(request: Request) {
       ["Bericht", message || "Geen aanvullend bericht"],
     ] as const;
 
-    // HTML-waarden veilig voorbereiden.
+    // Gegevens voor de interne notificatie.
     const htmlFields = fields
       .map(
         ([label, value]) => `
           <tr>
-            <td
-              width="38%"
-              valign="top"
-              style="
-                padding: 13px 12px 13px 0;
-                border-bottom: 1px solid #EEE7E9;
-                color: #777777;
-                font-size: 13px;
-                line-height: 1.6;
-                vertical-align: top;
-              "
-            >
+            <td width="38%" valign="top" style="padding:13px 12px 13px 0;border-bottom:1px solid #EEE7E9;color:#777777;font-size:13px;line-height:1.6;vertical-align:top;">
               ${escapeHtml(label)}
             </td>
-
-            <td
-              width="62%"
-              valign="top"
-              style="
-                padding: 13px 0;
-                border-bottom: 1px solid #EEE7E9;
-                color: #333333;
-                font-size: 14px;
-                line-height: 1.7;
-                vertical-align: top;
-                word-break: break-word;
-              "
-            >
+            <td width="62%" valign="top" style="padding:13px 0;border-bottom:1px solid #EEE7E9;color:#333333;font-size:14px;line-height:1.7;vertical-align:top;word-break:break-word;">
               ${escapeHtml(value).replace(/\n/g, "<br />")}
             </td>
           </tr>
@@ -168,245 +200,23 @@ export async function POST(request: Request) {
       )
       .join("");
 
-    // Editorial Luxury - Magenta Edition e-mail.
-    const html = `
-      <!DOCTYPE html>
-      <html lang="nl">
-        <head>
-          <meta charset="UTF-8" />
-          <meta
-            name="viewport"
-            content="width=device-width, initial-scale=1.0"
-          />
-          <title>Nieuwe aanvraag kraamzorg</title>
-        </head>
+    const internalHtml = emailLayout(
+      "Nieuwe aanvraag kraamzorg",
+      "Er is een nieuw contactformulier via de website ontvangen.",
+      `
+        <p style="margin:0 0 24px;color:#4A1A3D;font-size:15px;line-height:1.8;">
+          Er is een nieuwe aanvraag binnengekomen. Hieronder vindt u de gegevens van de aanvrager.
+        </p>
+        <h2 style="margin:0 0 20px;color:#9A1E61;font-family:Georgia,'Times New Roman',serif;font-size:22px;font-weight:normal;line-height:1.4;">
+          Gegevens aanvrager
+        </h2>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;">
+          ${htmlFields}
+        </table>
+      `,
+    );
 
-        <body
-          style="
-            margin: 0;
-            padding: 0;
-            background-color: #FDF9F4;
-            font-family: Arial, Helvetica, sans-serif;
-            color: #333333;
-          "
-        >
-          <table
-            role="presentation"
-            width="100%"
-            cellpadding="0"
-            cellspacing="0"
-            border="0"
-            style="
-              width: 100%;
-              background-color: #FDF9F4;
-              padding: 32px 12px;
-            "
-          >
-            <tr>
-              <td align="center">
-
-                <table
-                  role="presentation"
-                  width="100%"
-                  cellpadding="0"
-                  cellspacing="0"
-                  border="0"
-                  style="
-                    width: 100%;
-                    max-width: 640px;
-                    border-collapse: separate;
-                    border-spacing: 0;
-                  "
-                >
-
-                  <!-- Header -->
-                  <tr>
-                    <td
-                      style="
-                        background-color: #4A1A3D;
-                        padding: 36px 32px;
-                        border-radius: 12px 12px 0 0;
-                      "
-                    >
-                      <p
-                        style="
-                          margin: 0 0 14px;
-                          color: #F5C8D8;
-                          font-size: 11px;
-                          line-height: 1.5;
-                          letter-spacing: 2px;
-                          text-transform: uppercase;
-                        "
-                      >
-                        Persoonlijke kraamzorg
-                      </p>
-
-                      <h1
-                        style="
-                          margin: 0;
-                          color: #FFFFFF;
-                          font-family: Georgia, 'Times New Roman', serif;
-                          font-size: 29px;
-                          font-weight: normal;
-                          line-height: 1.35;
-                        "
-                      >
-                        Nieuwe aanvraag kraamzorg
-                      </h1>
-
-                      <p
-                        style="
-                          margin: 14px 0 0;
-                          color: #F5C8D8;
-                          font-size: 14px;
-                          line-height: 1.8;
-                        "
-                      >
-                        Er is een nieuw contactformulier via de website ontvangen.
-                      </p>
-
-                      <table
-                        role="presentation"
-                        width="48"
-                        cellpadding="0"
-                        cellspacing="0"
-                        border="0"
-                        style="margin-top: 23px;"
-                      >
-                        <tr>
-                          <td
-                            height="3"
-                            style="
-                              height: 3px;
-                              background-color: #9A1E61;
-                              font-size: 0;
-                              line-height: 0;
-                            "
-                          >
-                            &nbsp;
-                          </td>
-                        </tr>
-                      </table>
-                    </td>
-                  </tr>
-
-                  <!-- Introductie -->
-                  <tr>
-                    <td
-                      style="
-                        background-color: #FFFFFF;
-                        padding: 30px 32px 12px;
-                      "
-                    >
-                      <p
-                        style="
-                          margin: 0;
-                          color: #4A1A3D;
-                          font-size: 15px;
-                          line-height: 1.8;
-                        "
-                      >
-                        Er is een nieuwe aanvraag binnengekomen.
-                        Hieronder vindt u de gegevens van de aanvrager.
-                      </p>
-                    </td>
-                  </tr>
-
-                  <!-- Aanvragergegevens -->
-                  <tr>
-                    <td
-                      style="
-                        background-color: #FFFFFF;
-                        padding: 20px 32px 34px;
-                      "
-                    >
-                      <h2
-                        style="
-                          margin: 0 0 20px;
-                          color: #9A1E61;
-                          font-family: Georgia, 'Times New Roman', serif;
-                          font-size: 22px;
-                          font-weight: normal;
-                          line-height: 1.4;
-                        "
-                      >
-                        Gegevens aanvrager
-                      </h2>
-
-                      <table
-                        role="presentation"
-                        width="100%"
-                        cellpadding="0"
-                        cellspacing="0"
-                        border="0"
-                        style="
-                          width: 100%;
-                          border-collapse: collapse;
-                        "
-                      >
-                        ${htmlFields}
-                      </table>
-                    </td>
-                  </tr>
-
-                  <!-- Footer -->
-                  <tr>
-                    <td
-                      align="center"
-                      style="
-                        background-color: #4A1A3D;
-                        padding: 28px 24px;
-                        border-radius: 0 0 12px 12px;
-                        text-align: center;
-                      "
-                    >
-                      <p
-                        style="
-                          margin: 0 0 8px;
-                          color: #FFFFFF;
-                          font-family: Georgia, 'Times New Roman', serif;
-                          font-size: 20px;
-                          line-height: 1.4;
-                        "
-                      >
-                        Marley's Kraamzorg
-                      </p>
-
-                      <p
-                        style="
-                          margin: 0;
-                          color: #F5C8D8;
-                          font-size: 12px;
-                          line-height: 1.8;
-                        "
-                      >
-                        Persoonlijke aandacht, vanaf het eerste contact.
-                      </p>
-
-                      <p
-                        style="
-                          margin: 14px 0 0;
-                          color: #FFFFFF;
-                          font-size: 12px;
-                          line-height: 1.6;
-                        "
-                      >
-                        info@marleyskraamzorg.nl
-                      </p>
-                    </td>
-                  </tr>
-
-                </table>
-
-              </td>
-            </tr>
-          </table>
-        </body>
-      </html>
-    `;
-
-    // Platte tekstversie voor e-mailprogramma's zonder HTML-weergave.
-    const text = [
+    const internalText = [
       "MARLEY'S KRAAMZORG",
       "NIEUWE AANVRAAG KRAAMZORG",
       "",
@@ -418,24 +228,83 @@ export async function POST(request: Request) {
       "info@marleyskraamzorg.nl",
     ].join("\n");
 
-    // E-mail via Resend verzenden.
-    const { error } = await resend.emails.send({
-      from: EMAIL_FROM,
-      to: [EMAIL_TO],
-      replyTo: email,
-      subject: `Nieuwe aanvraag kraamzorg | ${name}`,
-      html,
-      text,
-    });
+    // Afzonderlijke bevestiging voor de aanvrager.
+    const customerHtml = emailLayout(
+      "Bedankt voor uw aanvraag",
+      "Uw bericht is goed bij ons aangekomen.",
+      `
+        <p style="margin:0 0 18px;color:#4A1A3D;font-size:16px;line-height:1.8;">
+          Beste ${escapeHtml(name)},
+        </p>
+        <p style="margin:0 0 18px;color:#333333;font-size:15px;line-height:1.8;">
+          Hartelijk dank voor uw aanvraag en uw interesse in Marley's Kraamzorg.
+          Fijn dat u contact met mij heeft opgenomen.
+        </p>
+        <p style="margin:0 0 18px;color:#333333;font-size:15px;line-height:1.8;">
+          Ik heb uw gegevens in goede orde ontvangen en neem persoonlijk contact met u op om uw aanvraag te bespreken.
+        </p>
+        <p style="margin:0 0 24px;color:#333333;font-size:15px;line-height:1.8;">
+          Heeft u in de tussentijd nog vragen? U kunt reageren op deze e-mail.
+        </p>
+        <p style="margin:0;color:#4A1A3D;font-size:15px;line-height:1.8;">
+          Hartelijke groet,<br />
+          <strong>Marley's Kraamzorg</strong>
+        </p>
+      `,
+    );
 
-    if (error) {
-      console.error("Resend verzendfout:", error);
+    const customerText = [
+      "MARLEY'S KRAAMZORG",
+      "BEDANKT VOOR UW AANVRAAG",
+      "",
+      `Beste ${name},`,
+      "",
+      "Hartelijk dank voor uw aanvraag en uw interesse in Marley's Kraamzorg.",
+      "Fijn dat u contact met mij heeft opgenomen.",
+      "",
+      "Ik heb uw gegevens in goede orde ontvangen en neem persoonlijk contact met u op om uw aanvraag te bespreken.",
+      "",
+      "Heeft u in de tussentijd nog vragen? U kunt reageren op deze e-mail.",
+      "",
+      "Hartelijke groet,",
+      "Marley's Kraamzorg",
+      "info@marleyskraamzorg.nl",
+    ].join("\n");
 
+    // Beide e-mails afzonderlijk via Resend versturen.
+    const [internalResult, customerResult] = await Promise.all([
+      resend.emails.send({
+        from: EMAIL_FROM,
+        to: [EMAIL_TO],
+        replyTo: email,
+        subject: `Nieuwe aanvraag kraamzorg | ${name}`,
+        html: internalHtml,
+        text: internalText,
+      }),
+      resend.emails.send({
+        from: EMAIL_FROM,
+        to: [email],
+        replyTo: EMAIL_TO,
+        subject: "Bedankt voor uw aanvraag | Marley's Kraamzorg",
+        html: customerHtml,
+        text: customerText,
+      }),
+    ]);
+
+    if (internalResult.error) {
+      console.error("Resend interne notificatie mislukt:", internalResult.error);
+    }
+
+    if (customerResult.error) {
+      console.error("Resend klantbevestiging mislukt:", customerResult.error);
+    }
+
+    if (internalResult.error || customerResult.error) {
       return NextResponse.json(
         {
           success: false,
           message:
-            "Het bericht kon niet worden verzonden. Probeer het later opnieuw.",
+            "Niet alle e-mails konden worden verzonden. Neem indien nodig rechtstreeks contact op.",
         },
         { status: 502 },
       );
