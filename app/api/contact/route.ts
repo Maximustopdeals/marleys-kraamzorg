@@ -189,11 +189,9 @@ export async function POST(request: Request) {
       .map(
         ([label, value]) => `
           <tr>
-            <td width="38%" valign="top" style="padding:13px 12px 13px 0;border-bottom:1px solid #EEE7E9;color:#777777;font-size:13px;line-height:1.6;vertical-align:top;">
-              ${escapeHtml(label)}
-            </td>
-            <td width="62%" valign="top" style="padding:13px 0;border-bottom:1px solid #EEE7E9;color:#333333;font-size:14px;line-height:1.7;vertical-align:top;word-break:break-word;">
-              ${escapeHtml(value).replace(/\n/g, "<br />")}
+            <td align="left" valign="top" style="padding:17px 18px 16px;border-bottom:1px solid #EEE7E9;text-align:left;vertical-align:top;">
+              <p style="margin:0 0 7px;color:#777777;font-size:12px;line-height:1.5;font-weight:bold;letter-spacing:0.3px;text-align:left;">${escapeHtml(label)}</p>
+              <p style="margin:0;color:#333333;font-size:14px;line-height:1.7;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;word-wrap:break-word;word-break:break-word;">${escapeHtml(value)}</p>
             </td>
           </tr>
         `,
@@ -222,7 +220,9 @@ export async function POST(request: Request) {
       "",
       "Er is een nieuwe aanvraag via de website ontvangen.",
       "",
-      ...fields.map(([label, value]) => `${label}: ${value}`),
+      ...fields.flatMap(([label, value], index) =>
+        index === 0 ? [`${label}\n${value}`] : ["", `${label}\n${value}`],
+      ),
       "",
       "Marley's Kraamzorg",
       "info@marleyskraamzorg.nl",
